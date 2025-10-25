@@ -10,7 +10,7 @@ import Combine
 
 enum UsersListState: Equatable {
     case loading
-    case content
+    case loaded
     case empty(message: String)
     case error(message: String)
 }
@@ -22,7 +22,7 @@ protocol UsersListViewModelType: AnyObject {
     func loadUsers()
     func retry()
     func numberOfRows() -> Int
-    func row(at index: Int) -> StackUser
+    func row(at index: Int) -> StackUser?
     func didTapFollow(userID: Int)
 }
 
@@ -38,25 +38,41 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
     init() { }
     
     func loadUsers() {
-        state = .loading
+        state = .loaded
+        let url = URL(string: "https://www.gravatar.com/avatar/6d8ebb117e8d83d74ea95fbdd0f87e13?s=256&d=identicon&r=PG") ?? nil
         users = [
-            StackUser(id: 1, name: "user1", reputationText: "e", avatarURL: nil, isFollowed: false),
-            StackUser(id: 2, name: "user2", reputationText: "e", avatarURL: nil, isFollowed: false)
+            StackUser(
+                id: 100,
+                name: "user1",
+                reputationText: "helloo",
+                avatarURL: url,
+                isFollowed: false,
+                locationText: "redhill",
+                gold: 1,
+                silver: 1,
+                bronze: 1,
+                lastActiveText: nil
+            )
         ]
     }
 
-    func retry() { loadUsers() }
+    func retry() {
+        loadUsers()
+    }
 
     func numberOfRows() -> Int {
         users.count
     }
 
-    func row(at index: Int) -> StackUser {
-        users[index] // handle force check
+    func row(at index: Int) -> StackUser? {
+        guard index >= 0 && index < users.count else { return nil }
+        return users[index]
     }
 
     func didTapFollow(userID: Int) {
-        //call
+        if let index = users.firstIndex(where: { $0.id == userID }) {
+            users[index].isFollowed.toggle()
+        }
     }
 
     private func rebuildRows() {

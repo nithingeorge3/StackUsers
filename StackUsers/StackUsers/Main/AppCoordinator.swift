@@ -23,6 +23,7 @@ final class AppCoordinator: Coordinator {
     func start() {
         window.rootViewController = nav
         window.makeKeyAndVisible()
+
         showUsersList()
     }
 

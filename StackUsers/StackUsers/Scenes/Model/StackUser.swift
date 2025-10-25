@@ -12,13 +12,34 @@ struct StackUser: Hashable {
     let name: String
     let reputationText: String
     let avatarURL: URL?
-    let isFollowed: Bool
+    var isFollowed: Bool
+    let locationText: String?
+    let gold: Int
+    let silver: Int
+    let bronze: Int
+    let lastActiveText: String?
     
-    init(id: Int, name: String, reputationText: String, avatarURL: URL?, isFollowed: Bool) {
+    init(
+        id: Int,
+        name: String,
+        reputationText: String,
+        avatarURL: URL?,
+        isFollowed: Bool,
+        locationText: String?,
+        gold: Int,
+        silver: Int,
+        bronze: Int,
+        lastActiveText: String?
+    ) {
         self.id = id
         self.name = name
         self.reputationText = reputationText
         self.avatarURL = avatarURL
         self.isFollowed = isFollowed
+        self.locationText = locationText
+        self.gold = gold
+        self.silver = silver
+        self.bronze = bronze
+        self.lastActiveText = lastActiveText
     }
 }

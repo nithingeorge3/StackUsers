@@ -25,7 +25,7 @@ final class MessageView: UIView {
     }
     
     private func setup() {
-        backgroundColor = .systemGray6
+        backgroundColor = .white
         layer.cornerRadius = 8
         
         //message

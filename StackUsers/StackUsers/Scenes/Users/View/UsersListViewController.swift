@@ -38,6 +38,7 @@ final class UsersListViewController: UIViewController {
         tableView.register(UserCell.self, forCellReuseIdentifier: UserCell.reuseID)
         tableView.dataSource = self
         tableView.delegate   = self
+        tableView.backgroundColor = .clear
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.refreshControl = refresh
         refresh.addTarget(self, action: #selector(refreshPulled), for: .valueChanged)
@@ -78,7 +79,7 @@ final class UsersListViewController: UIViewController {
                 case .loading:
                     self.messageView.isHidden = true
                     self.activity.startAnimating()
-                case .content:
+                case .loaded:
                     self.activity.stopAnimating()
                     self.messageView.isHidden = true
                     self.tableView.reloadData()
@@ -103,9 +104,16 @@ extension UsersListViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let row = viewModel.row(at: indexPath.row)
         let cell = tableView.dequeueReusableCell(withIdentifier: UserCell.reuseID, for: indexPath) as! UserCell
-        cell.configure(with: row)
+        if let row = viewModel.row(at: indexPath.row) {
+            cell.configure(with: row)
+            cell.onFollowTapped = { [weak self] in
+                self?.viewModel.didTapFollow(userID: row.id)
+                if let self = self {
+                    self.tableView.reloadRows(at: [indexPath], with: .automatic)
+                }
+            }
+        }
         return cell
     }
 }
