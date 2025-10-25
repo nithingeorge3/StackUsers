@@ -22,7 +22,7 @@ final class UserCell: UITableViewCell {
     var onFollowTapped: (() -> Void)?
 
     // UI
-    private let avatar = UIImageView()
+    private let profileImageView = UIImageView()
     private let nameLabel = UILabel()
     private let subLabel = UILabel()
     private let textStack = UIStackView()
@@ -40,15 +40,15 @@ final class UserCell: UITableViewCell {
         contentView.preservesSuperviewLayoutMargins = true
         backgroundColor = .white
 
-        // avatar — bigger, circular
-        avatar.translatesAutoresizingMaskIntoConstraints = false
-        avatar.layer.cornerRadius = 28 // 56/2
-        avatar.clipsToBounds = true
-        avatar.contentMode = .scaleAspectFill
-        avatar.backgroundColor = .lightGray
+        // profileImageView — bigger, circular
+        profileImageView.translatesAutoresizingMaskIntoConstraints = false
+        profileImageView.layer.cornerRadius = 28 // 56/2
+        profileImageView.clipsToBounds = true
+        profileImageView.contentMode = .scaleAspectFill
+        profileImageView.backgroundColor = .lightGray
         NSLayoutConstraint.activate([
-            avatar.widthAnchor.constraint(equalToConstant: 56),
-            avatar.heightAnchor.constraint(equalToConstant: 56)
+            profileImageView.widthAnchor.constraint(equalToConstant: 56),
+            profileImageView.heightAnchor.constraint(equalToConstant: 56)
         ])
 
         // labels
@@ -67,12 +67,12 @@ final class UserCell: UITableViewCell {
         textStack.addArrangedSubview(nameLabel)
         textStack.addArrangedSubview(subLabel)
 
-        // row stack (avatar + texts), top-aligned so button can sit top-right
+        // row stack (profileImageView + texts), top-aligned so button can sit top-right
         rowStack.axis = .horizontal
         rowStack.alignment = .top
         rowStack.spacing = 12
         rowStack.translatesAutoresizingMaskIntoConstraints = false
-        rowStack.addArrangedSubview(avatar)
+        rowStack.addArrangedSubview(profileImageView)
         rowStack.addArrangedSubview(textStack)
 
         // follow button — small, plain, no border
@@ -111,17 +111,18 @@ final class UserCell: UITableViewCell {
             subLabel.text = row.reputationText
         }
 
-        // avatar
-        avatar.setImage(url: row.avatarURL, placeholder: nil)
+        // profileImageView
+        let placeholder = UIImage(systemName: "person")
+        profileImageView.tintColor = .black
+        profileImageView.image = placeholder
+        profileImageView.setImage(url: row.profileImageURL, placeholder: placeholder)
 
         applyFollowStyle(isFollowed: row.isFollowed)
 
-        // a11y
         accessibilityLabel = "\(row.name), reputation \(row.reputationText)"
     }
 
     private func applyFollowStyle(isFollowed: Bool) {
-        // No border; small plain text when not followed; tiny pill when following
         if isFollowed {
             followButton.setTitle("Following", for: .normal)
             followButton.backgroundColor = .label
@@ -137,11 +138,13 @@ final class UserCell: UITableViewCell {
         }
     }
 
-    @objc private func followTapped() { onFollowTapped?() }
+    @objc private func followTapped() {
+        onFollowTapped?()
+    }
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        avatar.image = nil
+        profileImageView.image = nil
         onFollowTapped = nil
     }
 }

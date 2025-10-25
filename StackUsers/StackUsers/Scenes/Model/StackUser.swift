@@ -11,7 +11,7 @@ struct StackUser: Hashable {
     let id: Int
     let name: String
     let reputationText: String
-    let avatarURL: URL?
+    let profileImageURL: URL?
     var isFollowed: Bool
     let locationText: String?
     let gold: Int
@@ -23,7 +23,7 @@ struct StackUser: Hashable {
         id: Int,
         name: String,
         reputationText: String,
-        avatarURL: URL?,
+        profileImageURL: URL?,
         isFollowed: Bool,
         locationText: String?,
         gold: Int,
@@ -34,7 +34,7 @@ struct StackUser: Hashable {
         self.id = id
         self.name = name
         self.reputationText = reputationText
-        self.avatarURL = avatarURL
+        self.profileImageURL = profileImageURL
         self.isFollowed = isFollowed
         self.locationText = locationText
         self.gold = gold

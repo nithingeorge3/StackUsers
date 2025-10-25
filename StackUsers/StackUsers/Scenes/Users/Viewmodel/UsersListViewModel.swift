@@ -45,7 +45,7 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
                 id: 100,
                 name: "user1",
                 reputationText: "helloo",
-                avatarURL: url,
+                profileImageURL: nil,
                 isFollowed: false,
                 locationText: "redhill",
                 gold: 1,

@@ -27,7 +27,7 @@ final class ImageLoader: ImageLoaderType {
         cfg.urlCache = .shared
         session = URLSession(configuration: cfg)
 
-        cache.countLimit = 300   
+        cache.countLimit = 300 
         cache.totalCostLimit = 50 * 1024 * 1024
     }
 

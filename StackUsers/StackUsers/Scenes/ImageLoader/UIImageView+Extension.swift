@@ -8,14 +8,18 @@
 import UIKit
 
 private var imageTaskKey: UInt8 = 0
+
 extension UIImageView {
-    var currentImageTask: Task<Void, Never>? {
+    private var currentImageTask: Task<Void, Never>? {
         get { objc_getAssociatedObject(self, &imageTaskKey) as? Task<Void, Never> }
         set { objc_setAssociatedObject(self, &imageTaskKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
 
-    func setImage(url: URL?, placeholder: UIImage? = nil) {
+    func setImage(url: URL?, placeholder: UIImage? = nil, failure: UIImage? = nil) {
+        // cancel any in-flight task
         currentImageTask?.cancel()
+        currentImageTask = nil
+
         self.image = placeholder
 
         guard let url else { return }
@@ -26,7 +30,8 @@ extension UIImageView {
                 guard !Task.isCancelled else { return }
                 await MainActor.run { self?.image = img }
             } catch {
-                // Optional: keep placeholder or set a fallback
+                guard !Task.isCancelled else { return }
+                await MainActor.run { self?.image = failure ?? placeholder }
             }
         }
     }
