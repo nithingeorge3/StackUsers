@@ -7,12 +7,12 @@
 
 
 protocol UsersListViewModelFactoryType {
-    //inject service later
-    @MainActor static func make() -> UsersListViewModelType
+    @MainActor static func make(stackUserService: StackUserServiceType) -> UsersListViewModelType
 }
 
 enum UsersListViewModelFactory: UsersListViewModelFactoryType {
-    static func make() -> any UsersListViewModelType {
-        UsersListViewModel()
+    
+    static func make(stackUserService: StackUserServiceType) -> any UsersListViewModelType {
+        UsersListViewModel(stackUserService: stackUserService)
     }
 }

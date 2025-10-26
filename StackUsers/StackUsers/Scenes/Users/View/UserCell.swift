@@ -102,13 +102,12 @@ final class UserCell: UITableViewCell {
 
     // MARK: - Configure
     func configure(with row: StackUser) {
+        
         nameLabel.text = row.name
-        if let loc = row.locationText, !loc.isEmpty {
-            subLabel.text = "\(row.reputationText) • \(loc)"
-        } else {
-            subLabel.text = row.reputationText
+        if let loc = row.location, !loc.isEmpty {
+            subLabel.text = loc
         }
-
+        
         // Placeholder
         let placeholder = UIImage(systemName: "person.fill")?.withRenderingMode(.alwaysTemplate)
         profileImageView.tintColor = .secondaryLabel
@@ -116,28 +115,31 @@ final class UserCell: UITableViewCell {
 
         applyFollowStyle(isFollowed: row.isFollowed, name: row.name)
 
-        accessibilityLabel = "\(row.name), reputation \(row.reputationText)"
+        accessibilityLabel = row.name
     }
 
     private func applyFollowStyle(isFollowed: Bool, name: String) {
+        var config = UIButton.Configuration.tinted()   // one style for both
+        config.cornerStyle = .capsule
+        config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
+
+        var attrs = AttributeContainer()
+        attrs.font = UIFont.preferredFont(forTextStyle: .footnote).with(weight: .semibold)
+
         if isFollowed {
-            var config = UIButton.Configuration.filled()
-            config.cornerStyle = .capsule
-            config.baseBackgroundColor = .label
+            config.attributedTitle = AttributedString("Following", attributes: attrs)
             config.baseForegroundColor = .systemBackground
-            config.title = "Following"
-            config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
-            followButton.configuration = config
+            config.baseBackgroundColor = .label
             followButton.accessibilityLabel = "Unfollow \(name)"
         } else {
-            var config = UIButton.Configuration.plain()
+            config.attributedTitle = AttributedString("Follow", attributes: attrs)
             config.baseForegroundColor = .label
-            config.title = "Follow"
-            config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
-            followButton.configuration = config
+            config.baseBackgroundColor = .clear     // tinted with clear bg looks like plain text chip
             followButton.accessibilityLabel = "Follow \(name)"
         }
+        followButton.configuration = config
     }
+
 
     // MARK: - Actions
 

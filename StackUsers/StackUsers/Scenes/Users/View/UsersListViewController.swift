@@ -31,7 +31,7 @@ final class UsersListViewController: UIViewController {
         setupTable()
         setupMessageView()
         bind()
-        viewModel.loadUsers()
+        Task { await viewModel.loadUsers() }
     }
 
     private func setupTable() {
@@ -67,7 +67,9 @@ final class UsersListViewController: UIViewController {
             messageView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
             messageView.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
-        messageView.onButtonTap = { [weak self] in self?.viewModel.retry() }
+        messageView.onButtonTap = { [weak self] in
+            Task { await self?.viewModel.retry() }
+        }
     }
 
     private func bind() {
@@ -95,7 +97,9 @@ final class UsersListViewController: UIViewController {
             .store(in: &cancellables)
     }
 
-    @objc private func refreshPulled() { viewModel.retry() }
+    @objc private func refreshPulled() {
+        Task { await viewModel.retry() }
+    }
 }
 
 extension UsersListViewController: UITableViewDataSource, UITableViewDelegate {

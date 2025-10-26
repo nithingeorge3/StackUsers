@@ -14,6 +14,12 @@ protocol UsersListCoordinatorFactoryType {
 enum UsersListCoordinatorFactory: UsersListCoordinatorFactoryType {
     
     static func make(navigation: UINavigationController) -> UsersListCoordinator {
-         UsersListCoordinator(navigation: navigation)
+        
+        let stackUserService = StackUserServiceFactory.make()
+        
+        return UsersListCoordinator(
+            navigation: navigation,
+            stackUserService: stackUserService
+        )
     }
 }

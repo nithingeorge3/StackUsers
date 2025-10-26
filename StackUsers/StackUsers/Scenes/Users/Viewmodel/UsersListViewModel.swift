@@ -19,8 +19,9 @@ enum UsersListState: Equatable {
 protocol UsersListViewModelType: AnyObject {
     var statePublisher: AnyPublisher<UsersListState, Never> { get }
     
-    func loadUsers()
-    func retry()
+    func loadUsers() async
+    
+    func retry()async
     func numberOfRows() -> Int
     func row(at index: Int) -> StackUser?
     func didTapFollow(userID: Int)
@@ -34,30 +35,27 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
     }
 
     private var users: [StackUser] = []
-
-    init() { }
+    private let stackUserService: StackUserServiceType
     
-    func loadUsers() {
-        state = .loaded
-        let url = URL(string: "https://www.gravatar.com/avatar/6d8ebb117e8d83d74ea95fbdd0f87e13?s=256&d=identicon&r=PG") ?? nil
-        users = [
-            StackUser(
-                id: 100,
-                name: "user1",
-                reputationText: "helloo",
-                profileImageURL: nil,
-                isFollowed: false,
-                locationText: "redhill",
-                gold: 1,
-                silver: 1,
-                bronze: 1,
-                lastActiveText: nil
-            )
-        ]
+    init(stackUserService: StackUserServiceType) {
+        self.stackUserService = stackUserService
+    }
+    
+    func loadUsers() async {
+        state = .loading
+        do {
+            let userDomains = try await stackUserService.fetchStackUsers(page: 1, pageSize: 1)
+            users = userDomains.map { StackUser(from: $0) }
+            print(users.count)
+            state = .loaded
+            
+        } catch {
+            state = .error(message: "server error")// handle later
+        }
     }
 
-    func retry() {
-        loadUsers()
+    func retry() async {
+        await loadUsers()
     }
 
     func numberOfRows() -> Int {
