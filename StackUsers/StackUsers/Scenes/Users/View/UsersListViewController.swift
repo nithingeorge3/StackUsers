@@ -102,6 +102,7 @@ final class UsersListViewController: UIViewController {
     }
 }
 
+//tableview delegates
 extension UsersListViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         viewModel.numberOfRows()
@@ -112,9 +113,17 @@ extension UsersListViewController: UITableViewDataSource, UITableViewDelegate {
         if let row = viewModel.row(at: indexPath.row) {
             cell.configure(with: row)
             cell.onFollowTapped = { [weak self] in
-                self?.viewModel.didTapFollow(userID: row.id)
-                if let self = self {
-                    self.tableView.reloadRows(at: [indexPath], with: .automatic)
+                guard let self,
+                      let indexPath = self.tableView.indexPath(for: cell),
+                      let row = self.viewModel.row(at: indexPath.row) else { return }
+
+                self.viewModel.didTapFollow(userID: row.id)
+
+                DispatchQueue.main.async {
+                    UIView.performWithoutAnimation {
+                        self.tableView.reloadRows(at: [indexPath], with: .none)
+                        self.tableView.layoutIfNeeded()
+                    }
                 }
             }
         }

@@ -48,7 +48,7 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
     func loadUsers() async {
         state = .loading
         do {
-            let userDomains = try await stackUserService.fetchStackUsers(page: 1, pageSize: 1)
+            let userDomains = try await stackUserService.fetchStackUsers(page: 1, pageSize: 10)
             users = userDomains.map { domain in
                 StackUser(
                   id: domain.id,
