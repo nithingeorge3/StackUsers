@@ -121,6 +121,10 @@ final class UserCell: UITableViewCell {
         avatar.setImage(url: row.profileImageURL, placeholder: placeholder, failure: placeholder)
 
         applyFollowStyle(isFollowed: row.isFollowed, name: row.name)
+        
+        followButton.accessibilityIdentifier = "usersList followButton"
+        nameLabel.accessibilityIdentifier = "usersList nameLabel"
+        
         accessibilityLabel = "\(row.name), reputation \(row.reputation)"
     }
 

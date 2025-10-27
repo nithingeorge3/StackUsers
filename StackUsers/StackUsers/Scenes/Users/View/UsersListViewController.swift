@@ -41,6 +41,7 @@ final class UsersListViewController: UIViewController {
         tableView.backgroundColor = .clear
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.refreshControl = refresh
+        tableView.accessibilityIdentifier = "usersList tableview"
         refresh.addTarget(self, action: #selector(refreshPulled), for: .valueChanged)
 
         activity.translatesAutoresizingMaskIntoConstraints = false
@@ -115,7 +116,9 @@ extension UsersListViewController: UITableViewDataSource, UITableViewDelegate {
             cell.onFollowTapped = { [weak self] in
                 guard let self,
                       let indexPath = self.tableView.indexPath(for: cell),
-                      let row = self.viewModel.row(at: indexPath.row) else { return }
+                      let row = self.viewModel.row(at: indexPath.row) else {
+                    return
+                }
 
                 self.viewModel.didTapFollow(userID: row.id)
 

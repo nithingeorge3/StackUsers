@@ -16,7 +16,7 @@ extension UIImageView {
     }
 
     func setImage(url: URL?, placeholder: UIImage? = nil, failure: UIImage? = nil) {
-        // cancel any in-flight task
+        // cancel any live task
         currentImageTask?.cancel()
         currentImageTask = nil
 

@@ -8,8 +8,10 @@
 
 import UIKit
 
-//laler we can create spm or seperate xcode extension ImagesKit
-enum ImageLoaderError: Error { case badStatus, badData }
+enum ImageLoaderError: Error {
+    case badStatus
+    case badData
+}
 
 protocol ImageLoaderType {
     func image(for url: URL) async throws -> UIImage

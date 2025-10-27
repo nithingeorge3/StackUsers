@@ -23,15 +23,3 @@ class StackUserServiceFactory: StackUserServiceFactoryType, @unchecked Sendable 
         return StackUserService(repository: userRepository)
     }
 }
-
-//enum StackUserServiceFactory: StackUserServiceFactoryType {
-//    static func make() -> StackUserServiceType {
-//        let parser: ServiceParserType = ServiceParser()
-//        let requestBuilder: RequestBuilderType = RequestBuilder()
-//        let repository: StackUserRepositoryType = StackUserRepository(
-//            parser: parser,
-//            requestBuilder: requestBuilder
-//        )
-//        return StackUserService(repository: repository)
-//    }
-//}

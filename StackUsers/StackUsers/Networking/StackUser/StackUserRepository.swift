@@ -41,15 +41,8 @@ extension StackUserRepository {
                 type: StackUsersResponseDTO.self
             )
 
-            return dto.users.map {
-                StackUserDomain(
-                    id: $0.userID,
-                    name: $0.name,
-                    profileImageURL: $0.profileImageURL.flatMap(URL.init(string:)),
-                    location: $0.location,
-                    reputation: $0.reputation
-                )
-            }
+            return dto.users.map { StackUserDomain(from: $0) }
+            
         } catch {
             print(error)
             throw NetworkError.responseError

@@ -11,18 +11,22 @@ import UIKit
 final class UsersListCoordinator: Coordinator {
     private let navigation: UINavigationController
     private let stackUserService: StackUserServiceType
+    private let followRepository: FollowRepositoryType
     
     init(
         navigation: UINavigationController,
-        stackUserService: StackUserServiceType
+        stackUserService: StackUserServiceType,
+        followRepository: FollowRepositoryType
     ) {
         self.navigation = navigation
         self.stackUserService = stackUserService
+        self.followRepository = followRepository
     }
 
     func start() {
         let viewModel = UsersListViewModelFactory.make(
-            stackUserService: stackUserService
+            stackUserService: stackUserService,
+            followRepository: followRepository
         )
         let view = UsersListViewFactory.make(viewModel: viewModel)
         
