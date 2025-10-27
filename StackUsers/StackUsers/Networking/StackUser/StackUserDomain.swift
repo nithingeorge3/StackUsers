@@ -14,3 +14,15 @@ struct StackUserDomain {
     let location: String?
     let reputation: Int
 }
+
+extension StackUserDomain {
+    init(from dto: StackUserDTO) {
+        self.init(
+            id: dto.userID,
+            name: dto.name,
+            profileImageURL: dto.profileImageURL.flatMap(URL.init(string:)),
+            location: dto.location,
+            reputation: dto.reputation
+        )
+    }
+}
