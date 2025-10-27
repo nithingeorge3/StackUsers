@@ -62,7 +62,8 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
                 )
             }
             print(users.count)
-            state = .loaded
+             
+            state = users.isEmpty ? .empty(message: "No users found") : .loaded
             
         } catch {
             state = .error(message: "server error, please try again")

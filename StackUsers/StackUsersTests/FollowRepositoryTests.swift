@@ -37,7 +37,7 @@ final class FollowRepositoryTests: XCTestCase {
         XCTAssertTrue(repo.isFollowed(1))
         XCTAssertTrue(repo.isFollowed(2))
 
-        // new instance, same suite+key checking if persisted values
+        // new instance, with same key and defaults checking if persisted values
         let repo2: FollowRepositoryType = FollowRepository(defaults: defaults, key: key)
         XCTAssertEqual(repo2.allFollowedIDs(), Set([1, 2]))
     }

@@ -6,6 +6,7 @@
 //
 
 import XCTest
+
 @testable import StackUsers
 
 @MainActor
@@ -17,17 +18,6 @@ final class UsersListViewModelTests: XCTestCase {
     
     override func setUp() {
         super.setUp()
-//        service = MockStackUserService(
-//            repository: MockStackUserRepository(bundle: Bundle(for: type(of: self)), fileName: "StackUsers")
-//        )
-//
-//        followRepository = MockFollowRepository()
-//        
-//        viewModel = UsersListViewModel(
-//            stackUserService: service,
-//            followRepository: followRepository,
-//            formatReputation: { _ in "test" }
-//        )
     }
     
     override func tearDown() {
@@ -36,16 +26,8 @@ final class UsersListViewModelTests: XCTestCase {
         service = nil
         followRepository = nil
     }
-    
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-    }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    func test_fecthStackusers_sussess() async throws {
+    func test_fecthStackUsers_sussess() async throws {
         //arrange
         let bundle = Bundle(for: type(of: self))
         let repo = MockStackUserRepository(mode: .success(file: "StackUsers", bundle: bundle))
@@ -66,12 +48,21 @@ final class UsersListViewModelTests: XCTestCase {
         guard let first = viewModel.row(at: 0) else {
             return XCTFail("Row missing")
         }
+        
+        let state = awaitFirstValue(from: viewModel.statePublisher)
+        XCTAssertNotNil(state)
+
+        if case .loaded? = state {
+            XCTAssert(state == .loaded)
+        } else {
+            XCTFail("Expected .loaded, got \(String(describing: state))")
+        }
+        
         XCTAssertEqual(first.reputation, "rep")
     }
 
-    func test_fecthStackusers_empty() async throws {
+    func test_fecthStackUsers_empty() async throws {
         //arrange
-        let bundle = Bundle(for: type(of: self))
         let repo = MockStackUserRepository(mode: .empty)
         service = MockStackUserService(repository: repo)
         followRepository = MockFollowRepository()
@@ -87,10 +78,35 @@ final class UsersListViewModelTests: XCTestCase {
         
         // Assert
         XCTAssertEqual(viewModel.numberOfRows(), 0)
+        
+        let state = awaitFirstValue(from: viewModel.statePublisher)
+        guard case let .empty(message)? = state else {
+            return XCTFail("Expected .empty, got \(String(describing: state))")
+        }
+        XCTAssertFalse(message.isEmpty)
+        XCTAssertEqual(message, "No satck users found")
     }
     
-    func test_fecthStackusers_failure() async throws {
-        // do we need to inject mockResponse(HTTPURLResponse) to MockStackUserRepository 
+    func test_loadUsers_failure_error() async {
+        let repo = MockStackUserRepository(mode: .error(DummyError()))
+        service = MockStackUserService(repository: repo)
+        followRepository = MockFollowRepository()
+        
+        viewModel = UsersListViewModel(
+            stackUserService: service,
+            followRepository: followRepository,
+            formatReputation: { _ in "rep" }
+        )
+        
+        await viewModel.loadUsers()
+        
+        XCTAssertEqual(viewModel.numberOfRows(), 0)
+        let state = awaitFirstValue(from: viewModel.statePublisher)
+        guard case let .error(message)? = state else {
+            return XCTFail("Expected .error, got \(String(describing: state))")
+        }
+        XCTAssertFalse(message.isEmpty)
+        XCTAssertEqual(message, "server error, please try again")
     }
     
     func test_didTapFollow() async {
@@ -103,7 +119,7 @@ final class UsersListViewModelTests: XCTestCase {
         viewModel = UsersListViewModel(
             stackUserService: service,
             followRepository: followRepository,
-            formatReputation: { _ in "REP" }
+            formatReputation: { _ in "rep" }
         )
         
           await viewModel.loadUsers()

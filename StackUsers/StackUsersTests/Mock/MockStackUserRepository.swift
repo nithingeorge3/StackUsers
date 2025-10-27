@@ -43,13 +43,22 @@ extension MockStackUserRepository {
                 throw NetworkError.responseError
             }
             let data = try Data(contentsOf: url)
-            let resp = HTTPURLResponse(
+            
+            guard let resp = HTTPURLResponse(
                 url: url,
                 statusCode: 200,
                 httpVersion: nil,
                 headerFields: nil
-            )! // avoid force unwrapping
-            let dto = try await parser.parse(data: data, response: resp, type: StackUsersResponseDTO.self)
+            ) else {
+                throw NetworkError.responseError
+            }
+            
+            let dto = try await parser.parse(
+                data: data,
+                response: resp,
+                type: StackUsersResponseDTO.self
+            )
+            
             return dto.users.map(StackUserDomain.init(from:))
         }
     }
