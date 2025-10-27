@@ -20,7 +20,6 @@ protocol UsersListViewModelType: AnyObject {
     var statePublisher: AnyPublisher<UsersListState, Never> { get }
     
     func loadUsers() async
-    
     func retry()async
     func numberOfRows() -> Int
     func row(at index: Int) -> StackUser?
@@ -36,12 +35,15 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
 
     private var users: [StackUser] = []
     private let stackUserService: StackUserServiceType
+    private let followRepository: FollowRepositoryType
     private let formatReputation: (Int) -> String
     
     init(
         stackUserService: StackUserServiceType,
+        followRepository: FollowRepositoryType,
         formatReputation: @escaping (Int) -> String = ReputationFormatter.short) {
             self.stackUserService = stackUserService
+            self.followRepository = followRepository
             self.formatReputation = formatReputation
     }
     
@@ -54,7 +56,7 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
                   id: domain.id,
                   name: domain.name,
                   profileImageURL: domain.profileImageURL,
-                  isFollowed: false, //followed.contains(d.id)
+                  isFollowed: followRepository.isFollowed(domain.id),
                   location: domain.location,
                   reputation: formatReputation(domain.reputation)
                 )
@@ -63,7 +65,7 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
             state = .loaded
             
         } catch {
-            state = .error(message: "server error")// handle later
+            state = .error(message: "server error, please try again")
         }
     }
 
@@ -81,12 +83,9 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
     }
 
     func didTapFollow(userID: Int) {
-        if let index = users.firstIndex(where: { $0.id == userID }) {
-            users[index].isFollowed.toggle()
-        }
-    }
-
-    private func rebuildRows() {
-        //logic
+        guard let index = users.firstIndex(where: { $0.id == userID }) else { return }
+        users[index].isFollowed.toggle()
+        users[index].isFollowed ? followRepository.follow(userID) : followRepository.unfollow(userID)
+        state = .loaded
     }
 }

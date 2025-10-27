@@ -16,10 +16,12 @@ enum UsersListCoordinatorFactory: UsersListCoordinatorFactoryType {
     static func make(navigation: UINavigationController) -> UsersListCoordinator {
         
         let stackUserService = StackUserServiceFactory.make()
+        let followRepository = FollowRepository()
         
         return UsersListCoordinator(
             navigation: navigation,
-            stackUserService: stackUserService
+            stackUserService: stackUserService,
+            followRepository: followRepository
         )
     }
 }
