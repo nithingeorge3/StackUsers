@@ -36,16 +36,29 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
 
     private var users: [StackUser] = []
     private let stackUserService: StackUserServiceType
+    private let formatReputation: (Int) -> String
     
-    init(stackUserService: StackUserServiceType) {
-        self.stackUserService = stackUserService
+    init(
+        stackUserService: StackUserServiceType,
+        formatReputation: @escaping (Int) -> String = ReputationFormatter.short) {
+            self.stackUserService = stackUserService
+            self.formatReputation = formatReputation
     }
     
     func loadUsers() async {
         state = .loading
         do {
             let userDomains = try await stackUserService.fetchStackUsers(page: 1, pageSize: 1)
-            users = userDomains.map { StackUser(from: $0) }
+            users = userDomains.map { domain in
+                StackUser(
+                  id: domain.id,
+                  name: domain.name,
+                  profileImageURL: domain.profileImageURL,
+                  isFollowed: false, //followed.contains(d.id)
+                  location: domain.location,
+                  reputation: formatReputation(domain.reputation)
+                )
+            }
             print(users.count)
             state = .loaded
             

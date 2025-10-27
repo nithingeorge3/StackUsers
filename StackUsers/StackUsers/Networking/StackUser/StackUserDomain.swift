@@ -12,7 +12,5 @@ struct StackUserDomain {
     let name: String
     let profileImageURL: URL?
     let location: String?
-    let gold: Int
-    let silver: Int
-    let bronze: Int
+    let reputation: Int
 }

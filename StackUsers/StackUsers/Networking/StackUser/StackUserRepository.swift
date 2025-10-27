@@ -47,9 +47,7 @@ extension StackUserRepository {
                     name: $0.name,
                     profileImageURL: $0.profileImageURL.flatMap(URL.init(string:)),
                     location: $0.location,
-                    gold: $0.badgeCounts.gold,
-                    silver: $0.badgeCounts.silver,
-                    bronze: $0.badgeCounts.bronze
+                    reputation: $0.reputation
                 )
             }
         } catch {
