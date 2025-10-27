@@ -8,12 +8,11 @@
 import UIKit
 
 protocol UsersListViewFactoryType {
-    static func make(viewModel: UsersListViewModelType) -> UIViewController
+    @MainActor static func make(viewModel: UsersListViewModelType) -> UIViewController
 }
 
 enum UsersListViewFactory: UsersListViewFactoryType {
-    static func make(viewModel: UsersListViewModelType) -> UIViewController {
-
-        return UsersListViewController(viewModel: viewModel)
+    @MainActor static func make(viewModel: UsersListViewModelType) -> UIViewController {
+         UsersListViewController(viewModel: viewModel)
     }
 }

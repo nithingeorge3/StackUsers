@@ -42,7 +42,9 @@ final class UserCell: UITableViewCell {
 
     private func setup() {
         selectionStyle = .none
-        contentView.preservesSuperviewLayoutMargins = true
+        preservesSuperviewLayoutMargins = false
+        separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+
         contentView.backgroundColor = .secondarySystemBackground
 
         // image
