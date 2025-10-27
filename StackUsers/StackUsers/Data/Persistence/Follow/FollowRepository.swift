@@ -11,7 +11,7 @@ protocol FollowRepositoryType {
     func isFollowed(_ userID: Int) -> Bool
     func follow(_ userID: Int)
     func unfollow(_ userID: Int)
-    func allFollowedIDs() -> Set<Int> // i am not using thsi methid now, just added. will remove dead code before production
+    func allFollowedIDs() -> Set<Int> 
 }
 
 final class FollowRepository: FollowRepositoryType {

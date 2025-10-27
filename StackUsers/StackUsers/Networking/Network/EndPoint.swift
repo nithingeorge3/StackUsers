@@ -42,6 +42,8 @@ extension EndPoint: URLBuilder {
         }
     }
 
+    //https://api.stackexchange.com/2.2/users?page=1&pagesize=20&order=desc&sort=reputation&site=stackoverflow
+    
     func url() throws -> URL {
         var components = URLComponents()
         components.scheme = "https"
@@ -68,6 +70,3 @@ extension EndPoint: URLBuilder {
         return url
     }
 }
-
-
-//https://api.stackexchange.com/2.2/users?page=1&pagesize=20&order=desc&sort=reputation&site=stackoverflow

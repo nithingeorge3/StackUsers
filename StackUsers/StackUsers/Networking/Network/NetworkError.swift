@@ -12,7 +12,6 @@ public enum NetworkError: Error {
     case invalidURL(message: String, debugInfo: String)
     case responseError
     case failedToDecode
-    case unKnown
 }
 
 extension NetworkError: LocalizedError {
@@ -24,8 +23,6 @@ extension NetworkError: LocalizedError {
             "Failed to fetch data from server, please try again later"
         case .failedToDecode:
             "Failed to decode the data. Error"
-        case .unKnown:
-            "An Unknown occured"
         }
     }
 }

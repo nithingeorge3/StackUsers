@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import Combine
 
 protocol ServiceParserType: Sendable {
     func parse<T: Decodable>(data: Data, response: URLResponse, type: T.Type) async throws -> T

@@ -84,7 +84,7 @@ final class UsersListViewModelTests: XCTestCase {
             return XCTFail("Expected .empty, got \(String(describing: state))")
         }
         XCTAssertFalse(message.isEmpty)
-        XCTAssertEqual(message, "No satck users found")
+        XCTAssertEqual(message, "No users found")
     }
     
     func test_loadUsers_failure_error() async {

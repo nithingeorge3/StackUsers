@@ -28,13 +28,13 @@ final class MessageView: UIView {
         backgroundColor = .white
         layer.cornerRadius = 8
         
-        //message
+        ///message
         messageLabel.textAlignment = .center
         messageLabel.numberOfLines = 0
         messageLabel.font = .systemFont(ofSize: 16, weight: .medium)
         messageLabel.textColor = .label
         
-        //retry button
+        ///retry button
         var config = UIButton.Configuration.plain()
         config.title = "Retry"
         config.baseForegroundColor = .label
@@ -49,7 +49,7 @@ final class MessageView: UIView {
         retryButton.addTarget(self, action: #selector(retryButtonTapped), for: .touchUpInside)
         retryButton.isHidden = true
         
-        // Stack View
+        /// Stack View
         let stack = UIStackView(arrangedSubviews: [messageLabel, retryButton])
         stack.axis = .vertical
         stack.spacing = 16
