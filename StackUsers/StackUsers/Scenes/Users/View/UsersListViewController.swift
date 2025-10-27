@@ -41,6 +41,7 @@ final class UsersListViewController: UIViewController {
         tableView.backgroundColor = .clear
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.refreshControl = refresh
+        tableView.accessibilityIdentifier = "usersList tableview"
         refresh.addTarget(self, action: #selector(refreshPulled), for: .valueChanged)
 
         activity.translatesAutoresizingMaskIntoConstraints = false
