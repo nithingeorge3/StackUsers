@@ -12,8 +12,7 @@ final class TappableButton: UIButton {
         let minSize = CGSize(width: 44, height: 44)
         let dx = max((minSize.width  - bounds.width)  / 2, 0)
         let dy = max((minSize.height - bounds.height) / 2, 0)
-        let larger = bounds.insetBy(dx: -dx, dy: -dy)
-        return larger.contains(point)
+        return bounds.insetBy(dx: -dx, dy: -dy).contains(point)
     }
 }
 
@@ -21,13 +20,19 @@ final class UserCell: UITableViewCell {
     static let reuseID = "UserCell"
     var onFollowTapped: (() -> Void)?
 
-    // UI
-    private let profileImageView = UIImageView()
+    private let avatar = UIImageView()
     private let nameLabel = UILabel()
     private let subLabel = UILabel()
-    private let textStack = UIStackView()
+    private let topRowStack = UIStackView()
+    private let contentStack = UIStackView()
     private let rowStack  = UIStackView()
     private let followButton = TappableButton(type: .system)
+
+    private lazy var followMinWidthConstraint: NSLayoutConstraint = {
+        let c = followButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 0)
+        c.isActive = true
+        return c
+    }()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -38,119 +43,130 @@ final class UserCell: UITableViewCell {
     private func setup() {
         selectionStyle = .none
         contentView.preservesSuperviewLayoutMargins = true
-        contentView.backgroundColor = UIColor.lightGray.withAlphaComponent(0.3)
+        contentView.backgroundColor = .secondarySystemBackground
 
-        /// Avatar
-        profileImageView.translatesAutoresizingMaskIntoConstraints = false
-        profileImageView.layer.cornerRadius = 8
-        profileImageView.clipsToBounds = true
-        profileImageView.contentMode = .scaleAspectFill
-        profileImageView.backgroundColor = .clear
+        // image
+        avatar.translatesAutoresizingMaskIntoConstraints = false
+        avatar.layer.cornerRadius = 8
+        avatar.clipsToBounds = true
+        avatar.contentMode = .scaleAspectFill
+        avatar.backgroundColor = .tertiarySystemFill
+        NSLayoutConstraint.activate([
+            avatar.widthAnchor.constraint(equalToConstant: 56),
+            avatar.heightAnchor.constraint(equalToConstant: 56)
+        ])
 
-        /// Labels
+        // label
         nameLabel.font = .preferredFont(forTextStyle: .headline)
         nameLabel.textColor = .label
         nameLabel.numberOfLines = 1
 
         subLabel.font = .preferredFont(forTextStyle: .subheadline)
         subLabel.textColor = .secondaryLabel
-        subLabel.numberOfLines = 1
+        subLabel.numberOfLines = 0
+        subLabel.lineBreakMode = .byTruncatingTail
 
-        textStack.axis = .vertical
-        textStack.alignment = .fill
-        textStack.spacing = 4
-        textStack.addArrangedSubview(nameLabel)
-        textStack.addArrangedSubview(subLabel)
+        followButton.translatesAutoresizingMaskIntoConstraints = false
+        followButton.addTarget(self, action: #selector(followTapped), for: .touchUpInside)
 
-        // Row stack (image + texts)
+        topRowStack.axis = .horizontal
+        topRowStack.alignment = .center
+        topRowStack.spacing = 8
+        topRowStack.addArrangedSubview(nameLabel)
+        topRowStack.addArrangedSubview(UIView())
+        topRowStack.addArrangedSubview(followButton)
+
+        // topRowStack & subLabel
+        contentStack.axis = .vertical
+        contentStack.alignment = .fill
+        contentStack.spacing = 4
+        contentStack.addArrangedSubview(topRowStack)
+        contentStack.addArrangedSubview(subLabel)
+
+        // image & contentStack
         rowStack.axis = .horizontal
         rowStack.alignment = .top
         rowStack.spacing = 12
         rowStack.translatesAutoresizingMaskIntoConstraints = false
-        rowStack.addArrangedSubview(profileImageView)
-        rowStack.addArrangedSubview(textStack)
+        rowStack.addArrangedSubview(avatar)
+        rowStack.addArrangedSubview(contentStack)
 
-        /// follow button
-        followButton.translatesAutoresizingMaskIntoConstraints = false
-        followButton.addTarget(self, action: #selector(followTapped), for: .touchUpInside)
-
-        // Layout
         contentView.addSubview(rowStack)
-        contentView.addSubview(followButton)
-
         NSLayoutConstraint.activate([
-            // Row content pinned to margins
             rowStack.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
             rowStack.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
-            rowStack.trailingAnchor.constraint(lessThanOrEqualTo: followButton.leadingAnchor, constant: -8),
+            rowStack.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
             rowStack.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
-
-            /// Full-height square image
-            profileImageView.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
-            profileImageView.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor),
-            profileImageView.widthAnchor.constraint(equalTo: profileImageView.heightAnchor),
-
-            // Button pinned top-right
-            followButton.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor),
-            followButton.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor)
         ])
 
-        // Text should truncate before button
-        followButton.setContentCompressionResistancePriority(.required, for: .horizontal)
-        textStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        nameLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        subLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        followButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        followButton.setContentHuggingPriority(.defaultLow, for: .horizontal)
+
+        ensureFollowMinWidth()
     }
 
-    // MARK: - Configure
     func configure(with row: StackUser) {
         nameLabel.text = row.name
-        if let loc = row.locationText, !loc.isEmpty {
-            subLabel.text = "\(row.reputationText) • \(loc)"
+
+        if let loc = row.location, !loc.isEmpty {
+            subLabel.text = "\(row.reputation) * \(loc)"
         } else {
-            subLabel.text = row.reputationText
+            subLabel.text = row.reputation
         }
 
-        // Placeholder
         let placeholder = UIImage(systemName: "person.fill")?.withRenderingMode(.alwaysTemplate)
-        profileImageView.tintColor = .secondaryLabel
-        profileImageView.setImage(url: row.profileImageURL, placeholder: placeholder, failure: placeholder)
+        avatar.tintColor = .secondaryLabel
+        avatar.setImage(url: row.profileImageURL, placeholder: placeholder, failure: placeholder)
 
         applyFollowStyle(isFollowed: row.isFollowed, name: row.name)
-
-        accessibilityLabel = "\(row.name), reputation \(row.reputationText)"
+        accessibilityLabel = "\(row.name), reputation \(row.reputation)"
     }
 
     private func applyFollowStyle(isFollowed: Bool, name: String) {
+        var config = UIButton.Configuration.tinted()
+        config.cornerStyle = .capsule
+        config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
+
+        var attrs = AttributeContainer()
+        attrs.font = UIFont.preferredFont(forTextStyle: .footnote).with(weight: .semibold)
+
         if isFollowed {
-            var config = UIButton.Configuration.filled()
-            config.cornerStyle = .capsule
+            config.attributedTitle = AttributedString("Following", attributes: attrs)
+            config.baseForegroundColor = .black
             config.baseBackgroundColor = .label
-            config.baseForegroundColor = .systemBackground
-            config.title = "Following"
-            config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
-            followButton.configuration = config
             followButton.accessibilityLabel = "Unfollow \(name)"
         } else {
-            var config = UIButton.Configuration.plain()
+            config.attributedTitle = AttributedString("Follow", attributes: attrs)
             config.baseForegroundColor = .label
-            config.title = "Follow"
-            config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
-            followButton.configuration = config
+            config.baseBackgroundColor = .clear
             followButton.accessibilityLabel = "Follow \(name)"
         }
+        followButton.configuration = config
     }
 
-    // MARK: - Actions
-
-    @objc private func followTapped() {
-        onFollowTapped?()
-    }
+    @objc private func followTapped() { onFollowTapped?() }
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        // keep placeholder rather than flashing empty
-        let placeholder = UIImage(systemName: "person.fill")?.withRenderingMode(.alwaysTemplate)
-        profileImageView.tintColor = .secondaryLabel
-        profileImageView.setImage(url: nil, placeholder: placeholder)
+        let ph = UIImage(systemName: "person.fill")?.withRenderingMode(.alwaysTemplate)
+        avatar.tintColor = .secondaryLabel
+        avatar.setImage(url: nil, placeholder: ph)
         onFollowTapped = nil
+    }
+
+    private func ensureFollowMinWidth() {
+        let s = "Following" as NSString
+        let font = UIFont.preferredFont(forTextStyle: .footnote).with(weight: .semibold)
+        let w = ceil(s.size(withAttributes: [.font: font]).width)
+        followMinWidthConstraint.constant = w + 20
+    }
+}
+
+private extension UIFont {
+    func with(weight: UIFont.Weight) -> UIFont {
+        let desc = fontDescriptor.addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: weight]])
+        return UIFont(descriptor: desc, size: pointSize)
     }
 }

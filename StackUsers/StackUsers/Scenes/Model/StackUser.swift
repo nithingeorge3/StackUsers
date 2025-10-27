@@ -10,36 +10,24 @@ import Foundation
 struct StackUser: Hashable {
     let id: Int
     let name: String
-    let reputationText: String
     let profileImageURL: URL?
-    var isFollowed: Bool
-    let locationText: String?
-    let gold: Int
-    let silver: Int
-    let bronze: Int
-    let lastActiveText: String?
+    var isFollowed: Bool = false
+    let location: String?
+    let reputation: String
     
     init(
         id: Int,
         name: String,
-        reputationText: String,
         profileImageURL: URL?,
         isFollowed: Bool,
-        locationText: String?,
-        gold: Int,
-        silver: Int,
-        bronze: Int,
-        lastActiveText: String?
+        location: String?,
+        reputation: String
     ) {
         self.id = id
         self.name = name
-        self.reputationText = reputationText
         self.profileImageURL = profileImageURL
         self.isFollowed = isFollowed
-        self.locationText = locationText
-        self.gold = gold
-        self.silver = silver
-        self.bronze = bronze
-        self.lastActiveText = lastActiveText
+        self.location = location
+        self.reputation = reputation
     }
 }

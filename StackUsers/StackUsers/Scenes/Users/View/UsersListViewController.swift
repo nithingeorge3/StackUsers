@@ -31,7 +31,7 @@ final class UsersListViewController: UIViewController {
         setupTable()
         setupMessageView()
         bind()
-        viewModel.loadUsers()
+        Task { await viewModel.loadUsers() }
     }
 
     private func setupTable() {
@@ -67,7 +67,9 @@ final class UsersListViewController: UIViewController {
             messageView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
             messageView.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
-        messageView.onButtonTap = { [weak self] in self?.viewModel.retry() }
+        messageView.onButtonTap = { [weak self] in
+            Task { await self?.viewModel.retry() }
+        }
     }
 
     private func bind() {
@@ -95,9 +97,12 @@ final class UsersListViewController: UIViewController {
             .store(in: &cancellables)
     }
 
-    @objc private func refreshPulled() { viewModel.retry() }
+    @objc private func refreshPulled() {
+        Task { await viewModel.retry() }
+    }
 }
 
+//tableview delegates
 extension UsersListViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         viewModel.numberOfRows()
@@ -108,9 +113,17 @@ extension UsersListViewController: UITableViewDataSource, UITableViewDelegate {
         if let row = viewModel.row(at: indexPath.row) {
             cell.configure(with: row)
             cell.onFollowTapped = { [weak self] in
-                self?.viewModel.didTapFollow(userID: row.id)
-                if let self = self {
-                    self.tableView.reloadRows(at: [indexPath], with: .automatic)
+                guard let self,
+                      let indexPath = self.tableView.indexPath(for: cell),
+                      let row = self.viewModel.row(at: indexPath.row) else { return }
+
+                self.viewModel.didTapFollow(userID: row.id)
+
+                DispatchQueue.main.async {
+                    UIView.performWithoutAnimation {
+                        self.tableView.reloadRows(at: [indexPath], with: .none)
+                        self.tableView.layoutIfNeeded()
+                    }
                 }
             }
         }
