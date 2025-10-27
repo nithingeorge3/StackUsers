@@ -9,61 +9,48 @@ import Foundation
 
 @testable import StackUsers
 
+enum MockRepoMode {
+    case success(file: String, bundle: Bundle)
+    case empty
+    case error(Error)
+}
+
 final class MockStackUserRepository: StackUserRepositoryType, @unchecked Sendable {
-    private let bundle: Bundle
-    private let fileName: String
+    private let mode: MockRepoMode
     private let parser: ServiceParserType
     private var stackUsers: [StackUserDomain] = []
     
     init(
-        bundle: Bundle = .main,
-        fileName: String,
+        mode: MockRepoMode,
         parser: ServiceParserType = ServiceParser()
     ) {
-        self.bundle = bundle
-        self.fileName = fileName
+        self.mode = mode
         self.parser = parser
     }
 }
 
 extension MockStackUserRepository {
     func fetchStackUsers(page: Int, pageSize: Int) async throws -> [StackUserDomain] {
-        print(fileName)//printing StackUsers. whcih added in StackUsersTests
-        guard let url = bundle.url(forResource: fileName, withExtension: "json") else {
-            throw NetworkError.responseError
-        }
-        
-        do {
+        switch mode {
+        case .empty:
+            return []
+
+        case .error(let error):
+            throw error
+
+        case .success(let file, let bundle):
+            guard let url = bundle.url(forResource: file, withExtension: "json") else {
+                throw NetworkError.responseError
+            }
             let data = try Data(contentsOf: url)
-            
-            guard let mockResponse = HTTPURLResponse(
+            let resp = HTTPURLResponse(
                 url: url,
                 statusCode: 200,
                 httpVersion: nil,
                 headerFields: nil
-            ) else {
-                throw NetworkError.responseError
-            }
-            
-            let dtos = try await parser.parse(data: data, response: mockResponse, type: StackUsersResponseDTO.self)
-            
-            let usersDomains = dtos.users.map { StackUserDomain(from: $0) }
-
-            return usersDomains
-        }
-        catch {
-            throw NetworkError.failedToDecode
+            )! // avoid force unwrapping
+            let dto = try await parser.parse(data: data, response: resp, type: StackUsersResponseDTO.self)
+            return dto.users.map(StackUserDomain.init(from:))
         }
     }
-}
-
-extension MockStackUserRepository {
-    private func mockUrl(_ name: String, ext: String = "json") -> URL {
-        let testBundle = Bundle(for: type(of: self))
-        guard let url = testBundle.url(forResource: name, withExtension: ext) else {
-            fatalError("Missing fixture \(name).\(ext)")
-        }
-        return url
-    }
-
 }

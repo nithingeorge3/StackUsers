@@ -17,17 +17,17 @@ final class UsersListViewModelTests: XCTestCase {
     
     override func setUp() {
         super.setUp()
-        service = MockStackUserService(
-            repository: MockStackUserRepository(bundle: Bundle(for: type(of: self)), fileName: "StackUsers")
-        )
-
-        followRepository = MockFollowRepository()
-        
-        viewModel = UsersListViewModel(
-            stackUserService: service,
-            followRepository: followRepository,
-            formatReputation: { _ in "test" }
-        )
+//        service = MockStackUserService(
+//            repository: MockStackUserRepository(bundle: Bundle(for: type(of: self)), fileName: "StackUsers")
+//        )
+//
+//        followRepository = MockFollowRepository()
+//        
+//        viewModel = UsersListViewModel(
+//            stackUserService: service,
+//            followRepository: followRepository,
+//            formatReputation: { _ in "test" }
+//        )
     }
     
     override func tearDown() {
@@ -45,7 +45,19 @@ final class UsersListViewModelTests: XCTestCase {
         // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
-    func test_fecthStackusers() async throws {
+    func test_fecthStackusers_sussess() async throws {
+        //arrange
+        let bundle = Bundle(for: type(of: self))
+        let repo = MockStackUserRepository(mode: .success(file: "StackUsers", bundle: bundle))
+        service = MockStackUserService(repository: repo)
+        followRepository = MockFollowRepository()
+        
+        viewModel = UsersListViewModel(
+            stackUserService: service,
+            followRepository: followRepository,
+            formatReputation: { _ in "rep" }
+        )
+        
         //act
         await viewModel.loadUsers()
         
@@ -54,10 +66,45 @@ final class UsersListViewModelTests: XCTestCase {
         guard let first = viewModel.row(at: 0) else {
             return XCTFail("Row missing")
         }
-        XCTAssertEqual(first.reputation, "test")
+        XCTAssertEqual(first.reputation, "rep")
     }
 
+    func test_fecthStackusers_empty() async throws {
+        //arrange
+        let bundle = Bundle(for: type(of: self))
+        let repo = MockStackUserRepository(mode: .empty)
+        service = MockStackUserService(repository: repo)
+        followRepository = MockFollowRepository()
+        
+        viewModel = UsersListViewModel(
+            stackUserService: service,
+            followRepository: followRepository,
+            formatReputation: { _ in "rep" }
+        )
+        
+        //act
+        await viewModel.loadUsers()
+        
+        // Assert
+        XCTAssertEqual(viewModel.numberOfRows(), 0)
+    }
+    
+    func test_fecthStackusers_failure() async throws {
+        // do we need to inject mockResponse(HTTPURLResponse) to MockStackUserRepository 
+    }
+    
     func test_didTapFollow() async {
+        //arrange
+        let bundle = Bundle(for: type(of: self))
+        let repo = MockStackUserRepository(mode: .success(file: "StackUsers", bundle: bundle))
+        service = MockStackUserService(repository: repo)
+        followRepository = MockFollowRepository()
+        
+        viewModel = UsersListViewModel(
+            stackUserService: service,
+            followRepository: followRepository,
+            formatReputation: { _ in "REP" }
+        )
         
           await viewModel.loadUsers()
           guard let first = viewModel.row(at: 0) else { return XCTFail("no data") }
@@ -79,5 +126,4 @@ final class UsersListViewModelTests: XCTestCase {
           XCTAssertFalse(viewModel.row(at: 0)!.isFollowed)
           XCTAssertFalse(followRepository.isFollowed(first.id))
       }
-
 }
