@@ -25,16 +25,20 @@
 - Service (Domain layer): applies lightweight, deterministic rules.
 - ViewModel (Presentation): UI-ready state, formatting, and user actions
 - Factory for dependency setup without third-party DI.
-- Swift Concurrency (async/await) throughout.
+- Swift Concurrency (async/await).
 - NSCache for image caching.
+
+<img src="./Docs/mvvmc-architecture.png"  width="100%" height="100%">
 
 ## Data flow
 - ViewController -> ViewModel -> Service -> Repository -> Network -> Repository(map) -> Service -> ViewModel(state) -> View.
-- No pagination by design, per the brief (top 20 users).
+
+## Screenshots
+<img src="./Images/stackusers.png"  width="25%" height="25%">|<img src="./Images/error.png"  width="25%" height="25%">|<img src="./Images/empty.png"  width="25%" height="25%">
 
 ## Error & empty states
-- On request failure: UsersListState.error(message) + Retry.
-- On success but empty list: UsersListState.empty(message).
+- Request failure: UsersListState.error(message) + Retry.
+- Success but empty list: UsersListState.empty(message).
 
 ## Persistence
 - Follow/Unfollow stored in UserDefaults as a Set<Int> of followed userIDs.
@@ -45,7 +49,8 @@
 - UIImageView has a small helper using a per-view Task (for cancel on reuse).
 
 ## Enhancement
-- In a larger codebase, I would recommend Xcode target-based modularisation/SPM. For this small demo app, folder-based separation ensures readability and time efficiency.
+- Add code comments and pragma marks for better maintainability.
+- In a larger codebase, I would recommend Xcode target-based. modularisation/SPM. For this small demo app, folder-based separation ensures readability and time efficiency.
 - Pending UI and snapshot test case.
 - Add accessibility/voice over, dynamic text support.
 - Search functionality.

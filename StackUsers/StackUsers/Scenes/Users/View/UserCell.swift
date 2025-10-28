@@ -10,9 +10,9 @@ import UIKit
 final class TappableButton: UIButton {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         let minSize = CGSize(width: 44, height: 44)
-        let dx = max((minSize.width  - bounds.width)  / 2, 0)
-        let dy = max((minSize.height - bounds.height) / 2, 0)
-        return bounds.insetBy(dx: -dx, dy: -dy).contains(point)
+        let horizontalExpansion = max((minSize.width  - bounds.width)  / 2, 0)
+        let verticalExpansion = max((minSize.height - bounds.height) / 2, 0)
+        return bounds.insetBy(dx: -horizontalExpansion, dy: -verticalExpansion).contains(point)
     }
 }
 
@@ -20,7 +20,7 @@ final class UserCell: UITableViewCell {
     static let reuseID = "UserCell"
     var onFollowTapped: (() -> Void)?
 
-    private let avatar = UIImageView()
+    private let profileImageView = UIImageView()
     private let nameLabel = UILabel()
     private let subLabel = UILabel()
     private let topRowStack = UIStackView()
@@ -29,16 +29,19 @@ final class UserCell: UITableViewCell {
     private let followButton = TappableButton(type: .system)
 
     private lazy var followMinWidthConstraint: NSLayoutConstraint = {
-        let c = followButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 0)
-        c.isActive = true
-        return c
+        let constraint = followButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 0)
+        constraint.isActive = true
+        return constraint
     }()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         setup()
     }
-    required init?(coder: NSCoder) { fatalError() }
+    
+    required init?(coder: NSCoder) {
+        fatalError()
+    }
 
     private func setup() {
         selectionStyle = .none
@@ -48,14 +51,14 @@ final class UserCell: UITableViewCell {
         contentView.backgroundColor = .secondarySystemBackground
 
         // image
-        avatar.translatesAutoresizingMaskIntoConstraints = false
-        avatar.layer.cornerRadius = 8
-        avatar.clipsToBounds = true
-        avatar.contentMode = .scaleAspectFill
-        avatar.backgroundColor = .tertiarySystemFill
+        profileImageView.translatesAutoresizingMaskIntoConstraints = false
+        profileImageView.layer.cornerRadius = 8
+        profileImageView.clipsToBounds = true
+        profileImageView.contentMode = .scaleAspectFill
+        profileImageView.backgroundColor = .tertiarySystemFill
         NSLayoutConstraint.activate([
-            avatar.widthAnchor.constraint(equalToConstant: 56),
-            avatar.heightAnchor.constraint(equalToConstant: 56)
+            profileImageView.widthAnchor.constraint(equalToConstant: 56),
+            profileImageView.heightAnchor.constraint(equalToConstant: 56)
         ])
 
         // label
@@ -90,7 +93,7 @@ final class UserCell: UITableViewCell {
         rowStack.alignment = .top
         rowStack.spacing = 12
         rowStack.translatesAutoresizingMaskIntoConstraints = false
-        rowStack.addArrangedSubview(avatar)
+        rowStack.addArrangedSubview(profileImageView)
         rowStack.addArrangedSubview(contentStack)
 
         contentView.addSubview(rowStack)
@@ -119,13 +122,13 @@ final class UserCell: UITableViewCell {
         }
 
         let placeholder = UIImage(systemName: "person.fill")?.withRenderingMode(.alwaysTemplate)
-        avatar.tintColor = .secondaryLabel
-        avatar.setImage(url: row.profileImageURL, placeholder: placeholder, failure: placeholder)
+        profileImageView.tintColor = .secondaryLabel
+        profileImageView.setImage(url: row.profileImageURL, placeholder: placeholder, failure: placeholder)
 
         applyFollowStyle(isFollowed: row.isFollowed, name: row.name)
         
-        followButton.accessibilityIdentifier = "usersList followButton"
-        nameLabel.accessibilityIdentifier = "usersList nameLabel"
+        followButton.accessibilityIdentifier = "userslist followButton"
+        nameLabel.accessibilityIdentifier = "userslist nameLabel"
         
         accessibilityLabel = "\(row.name), reputation \(row.reputation)"
     }
@@ -152,13 +155,11 @@ final class UserCell: UITableViewCell {
         followButton.configuration = config
     }
 
-    @objc private func followTapped() { onFollowTapped?() }
-
     override func prepareForReuse() {
         super.prepareForReuse()
         let ph = UIImage(systemName: "person.fill")?.withRenderingMode(.alwaysTemplate)
-        avatar.tintColor = .secondaryLabel
-        avatar.setImage(url: nil, placeholder: ph)
+        profileImageView.tintColor = .secondaryLabel
+        profileImageView.setImage(url: nil, placeholder: ph)
         onFollowTapped = nil
     }
 
@@ -170,6 +171,14 @@ final class UserCell: UITableViewCell {
     }
 }
 
+//actions
+extension UserCell {
+    @objc private func followTapped() {
+        onFollowTapped?()
+    }
+}
+
+// ToDo: Extract to shared UI module when codebase scales
 private extension UIFont {
     func with(weight: UIFont.Weight) -> UIFont {
         let desc = fontDescriptor.addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: weight]])
