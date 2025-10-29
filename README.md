@@ -22,9 +22,13 @@
 ## Architecture overview
 - UIKit + MVVM-C for clear separation, testability, and control over table list UIs.
 - Repository (Data layer): networking + DTO -> Domain mapping.
-- Service (Domain layer): applies lightweight, deterministic rules.
+- Service (Domain layer): applies lightweight, deterministic rules(for this home task we can avoid because we already filtering the lsit from backend. I have added its for showing the layer concept).
 - ViewModel (Presentation): UI-ready state, formatting, and user actions
 - Factory for dependency setup without third-party DI.
+- Model Layers: 
+  DTO: API response models (decodable).
+  Domain Model: Business logic objects.
+  View Model: UI-specific data formatting.
 - Swift Concurrency (async/await).
 - NSCache for image caching.
 
@@ -53,7 +57,5 @@
 - In a larger codebase, I would recommend Xcode target-based. modularisation/SPM. For this small demo app, folder-based separation ensures readability and time efficiency.
 - Pending UI and snapshot test case.
 - Add accessibility/voice over, dynamic text support.
-- Search functionality.
 - pagination in list view.
 - Supports multiple environments using `.xcconfig` files.
-
