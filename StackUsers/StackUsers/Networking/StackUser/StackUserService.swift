@@ -17,8 +17,7 @@ final class StackUserService: StackUserServiceType, @unchecked Sendable {
     }
     
     func fetchStackUsers(page: Int, pageSize: Int) async throws -> [StackUserDomain] {
-        let users = try await repository.fetchStackUsers(page: page, pageSize: pageSize)
+        return try await repository.fetchStackUsers(page: page, pageSize: pageSize)
         //add bussiness logic now i haven't added any logic so this layer looks layer of duplication. Just added to show the layer concepts
-        return users
     }
 }
