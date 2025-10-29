@@ -13,10 +13,10 @@ struct StackUsersResponseDTO: Decodable {
     }
 }
 
-struct StackUserDTO: Codable {
+struct StackUserDTO: Decodable {
     let userID: Int
     let name: String
-    let profileImageURL: String?
+    let profileImageURL: String? // In a real project, optional are confirmed against the API contract and with the backend team before finalising these types. I jsut using optional for home task now.
     let location: String?
     let reputation: Int
     

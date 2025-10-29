@@ -6,6 +6,7 @@
 //
 
 import XCTest
+
 @testable import StackUsers
 
 final class ReputationFormatterTests: XCTestCase {

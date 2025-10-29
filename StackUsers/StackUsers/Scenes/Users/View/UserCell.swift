@@ -115,8 +115,8 @@ final class UserCell: UITableViewCell {
     func configure(with row: StackUser) {
         nameLabel.text = row.name
 
-        if let loc = row.location, !loc.isEmpty {
-            subLabel.text = "\(row.reputation) * \(loc)"
+        if let location = row.location, !location.isEmpty {
+            subLabel.text = "\(row.reputation) * \(location)"
         } else {
             subLabel.text = row.reputation
         }
@@ -164,10 +164,10 @@ final class UserCell: UITableViewCell {
     }
 
     private func ensureFollowMinWidth() {
-        let s = "Following" as NSString
+        let title = "Following" as NSString
         let font = UIFont.preferredFont(forTextStyle: .footnote).with(weight: .semibold)
-        let w = ceil(s.size(withAttributes: [.font: font]).width)
-        followMinWidthConstraint.constant = w + 20
+        let titleWidth = ceil(title.size(withAttributes: [.font: font]).width)
+        followMinWidthConstraint.constant = titleWidth + 20
     }
 }
 
