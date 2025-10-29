@@ -6,6 +6,7 @@
 //
 
 import XCTest
+
 @testable import StackUsers
 
 final class FollowRepositoryTests: XCTestCase {
@@ -27,7 +28,7 @@ final class FollowRepositoryTests: XCTestCase {
     func test_persistsAcrossInstances() {
         let key = "followedUserIDs_v1"
 
-        var repo: FollowRepositoryType = FollowRepository(
+        let repo: FollowRepositoryType = FollowRepository(
             defaults: defaults,
             key: key
         )

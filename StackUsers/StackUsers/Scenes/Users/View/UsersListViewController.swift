@@ -14,7 +14,7 @@ final class UsersListViewController: UIViewController {
     private var cancellables = Set<AnyCancellable>()
 
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
-    private let activity = UIActivityIndicatorView(style: .large)
+    private let activityView = UIActivityIndicatorView(style: .large)
     private let messageView = MessageView()
     private lazy var refresh = UIRefreshControl()
 
@@ -44,18 +44,18 @@ final class UsersListViewController: UIViewController {
         tableView.accessibilityIdentifier = "usersList tableview"
         refresh.addTarget(self, action: #selector(refreshPulled), for: .valueChanged)
 
-        activity.translatesAutoresizingMaskIntoConstraints = false
-        activity.hidesWhenStopped = true
+        activityView.translatesAutoresizingMaskIntoConstraints = false
+        activityView.hidesWhenStopped = true
 
         view.addSubview(tableView)
-        view.addSubview(activity)
+        view.addSubview(activityView)
         NSLayoutConstraint.activate([
             tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            activity.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            activity.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+            activityView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            activityView.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
     }
 
@@ -81,14 +81,14 @@ final class UsersListViewController: UIViewController {
                 switch state {
                 case .loading:
                     self.messageView.isHidden = true
-                    self.activity.startAnimating()
+                    self.activityView.startAnimating()
                 case .loaded:
-                    self.activity.stopAnimating()
+                    self.activityView.stopAnimating()
                     self.messageView.isHidden = true
                     self.tableView.reloadData()
                     if self.refresh.isRefreshing { self.refresh.endRefreshing() }
                 case .empty(let message), .error(let message):
-                    self.activity.stopAnimating()
+                    self.activityView.stopAnimating()
                     self.tableView.reloadData()
                     self.messageView.show(message: message, buttonTitle: "Try Again") // remove string ghard code. read it from localisationand viewmodel
                     self.messageView.isHidden = false

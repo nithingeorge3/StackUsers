@@ -50,7 +50,10 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
     func loadUsers() async {
         state = .loading
         do {
-            let userDomains = try await stackUserService.fetchStackUsers(page: 1, pageSize: 10)
+            let userDomains = try await stackUserService.fetchStackUsers(
+                page: 1,
+                pageSize: Constants.StackUser.pageSize
+            )
             users = userDomains.map { domain in
                 StackUser(
                   id: domain.id,
@@ -62,11 +65,10 @@ final class UsersListViewModel: UsersListViewModelType, ObservableObject {
                 )
             }
             print(users.count)
-             
-            state = users.isEmpty ? .empty(message: "No users found") : .loaded
+            state = users.isEmpty ? .empty(message: String(localized: "users.empty")) : .loaded
             
         } catch {
-            state = .error(message: "server error, please try again")
+            state = .error(message: String(localized: "users.error"))
         }
     }
 

@@ -17,7 +17,7 @@ protocol ImageLoaderType {
     func image(for url: URL) async throws -> UIImage
 }
 
-final class ImageLoader: ImageLoaderType {
+actor ImageLoader: ImageLoaderType {
     static let shared = ImageLoader()
 
     private let cache = NSCache<NSURL, UIImage>()

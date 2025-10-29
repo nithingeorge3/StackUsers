@@ -7,12 +7,15 @@
 
 import UIKit
 
-private var imageTaskKey: UInt8 = 0
+@MainActor
+private enum AssociatedKeys {
+    static var imageTaskKey: UInt8 = 0
+}
 
 extension UIImageView {
     private var currentImageTask: Task<Void, Never>? {
-        get { objc_getAssociatedObject(self, &imageTaskKey) as? Task<Void, Never> }
-        set { objc_setAssociatedObject(self, &imageTaskKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+        get { objc_getAssociatedObject(self, &AssociatedKeys.imageTaskKey) as? Task<Void, Never> }
+        set { objc_setAssociatedObject(self, &AssociatedKeys.imageTaskKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
 
     func setImage(url: URL?, placeholder: UIImage? = nil, failure: UIImage? = nil) {
